@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Login App</title>
+<style>
+body {
+  font-family: -apple-system, sans-serif;
+  background: #f0f0f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+div {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  width: 90%;
+  max-width: 400px;
+  margin-bottom: 1rem;
+}
+input, button {
+  width: 100%;
+  padding: 0.7rem;
+  margin: 0.5rem 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+button {
+  background: #007aff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+h2 { text-align: center; color: #007aff; }
+label { font-weight: bold; margin-top: 5px; display: block; }
+</style>
+</head>
+<body>
+
+<div id="loginContainer">
+  <h2>Login / Register</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button id="loginBtn">Login / Register</button>
+</div>
+
+<div id="mainContainer" style="display:none;">
+  <h2>Welcome, <span id="displayName"></span>!</h2>
+  <div>
+    <label>Months:</label>
+    <input type="number" id="months" placeholder="Number of months">
+    <label>School:</label>
+    <input type="text" id="school" placeholder="School name">
+    <label>Class Rank:</label>
+    <input type="text" id="classRank" placeholder="Class rank">
+    <button id="saveBtn">Save Profile</button>
+  </div>
+  <h3>Profile Data:</h3>
+  <ul id="profileData"></ul>
+  <button id="logoutBtn" style="background:red;">Logout</button>
+</div>
+
+<script>
+const loginBtn = document.getElementById('loginBtn');
+const saveBtn = document.getElementById('saveBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+
+const loginContainer = document.getElementById('loginContainer');
+const mainContainer = document.getElementById('mainContainer');
+const displayName = document.getElementById('displayName');
+const monthsInput = document.getElementById('months');
+const schoolInput = document.getElementById('school');
+const classRankInput = document.getElementById('classRank');
+const profileDataList = document.getElementById('profileData');
+
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('users') || "{}");
+
+if(localStorage.getItem('currentUser')) {
+    currentUser = localStorage.getItem('currentUser');
+    showMain();
+}
+
+loginBtn.addEventListener('click', loginOrRegister);
+saveBtn.addEventListener('click', saveProfile);
+logoutBtn.addEventListener('click', logout);
+
+function loginOrRegister(){
+    const usernameInput = document.getElementById('username').value.trim().toLowerCase();
+    const passwordInput = document.getElementById('password').value.trim();
+
+    if(!usernameInput || !passwordInput) {
+        alert("Enter username and password");
+        return;
+    }
+
+    if(users[usernameInput]){
+        if(users[usernameInput].password !== passwordInput){
+            alert("Incorrect password!");
+            return;
+        }
+    } else {
+        users[usernameInput] = {
+            password: passwordInput,
+            months: "",
+            school: "",
+            classRank: ""
+        };
+        localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    currentUser = usernameInput;
+    localStorage.setItem('currentUser', currentUser);
+    showMain();
+}
+
+function showMain(){
+    loginContainer.style.display = 'none';
+    mainContainer.style.display = 'block';
+    displayName.textContent = currentUser;
+    loadProfile();
+}
+
+function saveProfile(){
+    if(!currentUser) return;
+    users[currentUser].months = monthsInput.value;
+    users[currentUser].school = schoolInput.value;
+    users[currentUser].classRank = classRankInput.value;
+    localStorage.setItem('users', JSON.stringify(users));
+    loadProfile();
+}
+
+function loadProfile(){
+    const profile = users[currentUser];
+    monthsInput.value = profile.months;
+    schoolInput.value = profile.school;
+    classRankInput.value = profile.classRank;
+
+    profileDataList.innerHTML = `
+        <li>Months: ${profile.months || "-"}</li>
+        <li>School: ${profile.school || "-"}</li>
+        <li>Class Rank: ${profile.classRank || "-"}</li>
+    `;
+}
+
+function logout(){
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    loginContainer.style.display = 'block';
+    mainContainer.style.display = 'none';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+}
+</script>
+
+</body>
+</html>
